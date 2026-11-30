@@ -157,16 +157,16 @@ footer .sources .src-url { display: block; margin-top: .12rem; font-size: 12.5px
 
     <h3>1.1 本月持仓与目标配置（基准 {{BASE_DATE}} 真实持仓）</h3>
     <p>本表以 <strong>{{BASE_DATE}} 真实持仓</strong>为基准，总资产 <strong>{{TOTAL_ASSETS}} 元</strong>（含现金 {{CASH}} 元）。MV（最大夏普）选入 {{MV_COUNT}} 只，其余 {{ZERO_COUNT}} 只权重为 0；现金不进入模型池，权重记 0，但计入市值合计，因此 MV 权重合计为 100.00%。触发止损后可能出现现金临时持仓，届时该行单独列示。</p>
-    <p><strong>月度调仓只在每月 1 日执行</strong>：届时先抓取最新净值，再按同一规则重算并全量调仓；其余交易日只执行单基金止损监控。下表"调仓金额 = 目标权重 × 总资产 − 当前市值"为参考，实际以下月 1 日最新测算为准。</p>
+    <p><strong>月度调仓只在每月 1 日执行</strong>：届时先抓取最新净值，再按同一规则重算并全量调仓；其余交易日只执行单基金止损监控。</p>
     <div class="table-wrap">
       <table class="wide">
-        <thead><tr><th>基金</th><th>大类</th><th class="num">MV</th><th class="num">当前市值</th><th class="num">调仓参考（下月）</th></tr></thead>
+        <thead><tr><th>基金</th><th>大类</th><th class="num">MV</th><th class="num">当前市值</th></tr></thead>
         <tbody>
           {{WEIGHTS_ROWS}}
         </tbody>
       </table>
     </div>
-    <p class="cap">现金与其他持仓（{{OTHER_HOLD_TEXT}}）在表内单列、MV 权重记 0，不参与模型配置与止损监控。模型池内买入合计 {{ADJ_BUY}} 元、卖出合计 {{ADJ_SELL}} 元，净额 {{ADJ_NET}} 元（该净额等于现金与其他持仓的市值，属未配置部分）。</p>
+    <p class="cap">现金与其他持仓（{{OTHER_HOLD_TEXT}}）在表内单列、MV 权重记 0，不参与模型配置与止损监控。</p>
 
     <div class="table-wrap">
       <table>
@@ -184,10 +184,10 @@ footer .sources .src-url { display: block; margin-top: .12rem; font-size: 12.5px
     <p class="cap">MV 中华泰保兴安悦债券C（020741）与国泰中债1-3年国开债A（009593）各不超过 20%，其余单只基金上限 30%；RP 不施加固定权重与单只上限，仍按等风险贡献求解。</p>
 
     <h3>1.2 今日止损监控（{{ASOF}}）</h3>
-    <p>按 MV 目标权重监控的 {{MV_COUNT}} 只持仓。回撤基准为各基金自<strong>本轮建仓起点（{{ANCHOR_DATE}}）</strong>以来的最高净值；此后<strong>跨月连续跟踪</strong>，月度调仓只改权重、不清零高点，只有被调出组合（清仓）时才重置。</p>
+    <p>按 MV 目标权重监控的 {{MV_COUNT}} 只持仓。回撤基准为各基金自<strong>本轮建仓起点（{{ANCHOR_DATE}}）</strong>以来的最高净值；此后<strong>跨月连续跟踪</strong>，月度调仓只改权重、不清零高点，只有被调出组合（清仓）时才重置。最高点与高点日期按同一净值指数口径列示；当月累计收益率以上月最后一个交易日为基期。</p>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>基金</th><th class="num">权重</th><th class="num">当前净值指数</th><th class="num">自高点回撤</th><th>状态</th><th>动作 / 提示</th></tr></thead>
+      <table class="wide">
+        <thead><tr><th>基金</th><th class="num">权重</th><th class="num">当前净值指数</th><th class="num">最高点</th><th>高点日期</th><th class="num">自高点回撤</th><th class="num">当月累计收益率</th><th>状态</th><th>动作 / 提示</th></tr></thead>
         <tbody>
           {{MONITOR_ROWS}}
         </tbody>
