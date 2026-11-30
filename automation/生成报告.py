@@ -334,10 +334,23 @@ for c in sorted(w_mv, key=lambda x: -w_mv[x]):
     if not ok(p):
         monitor_rows.append(
             f'<tr><td>{c}</td><td class="num">{fp(w_mv[c])}</td><td class="num">{DASH}</td>'
+            f'<td class="num">{DASH}</td><td>{DASH}</td><td class="num">{DASH}</td>'
             f'<td class="num">{DASH}</td><td>持有</td><td>{DASH}</td></tr>')
         continue
     if not ok(peak):
         peak = p
+    s = prices[c].dropna()
+    try:
+        since = pd.Timestamp(st['since']) if st.get('since') else s.index[0]
+    except (TypeError, ValueError):
+        since = s.index[0]
+    hist = s[s.index >= since]
+    if len(hist):
+        peak = max(float(peak), float(hist.max()))
+    peak_date = hist.idxmax().strftime('%Y-%m-%d') if len(hist) else DASH
+    month_start = pd.Timestamp(as_of.year, as_of.month, 1)
+    prev_month = s[s.index < month_start]
+    month_ret = p / float(prev_month.iloc[-1]) - 1 if len(prev_month) else None
     dd = p / float(peak) - 1
     st_pos = float(st.get('pos', 1.0 if st.get('on', True) else 0.0))
     status = '持有' if st_pos >= 1 else (f'{st_pos:.0%}仓' if st_pos > 0 else '已止损')
@@ -378,7 +391,10 @@ for c in sorted(w_mv, key=lambda x: -w_mv[x]):
         monitor_since.append(str(st['since']))
     monitor_rows.append(
         f'<tr><td>{c}</td><td class="num">{fp(w_mv[c])}</td><td class="num">{p:.4f}</td>'
-        f'<td class="num">{fp(dd)}</td><td>{status}</td><td>{action}</td></tr>')
+        f'<td class="num">{float(peak):.4f}</td><td>{peak_date}</td>'
+        f'<td class="num">{fp(dd)}</td>'
+        f'<td class="num">{spct(month_ret * 100) if ok(month_ret) else DASH}</td>'
+        f'<td>{status}</td><td>{action}</td></tr>')
 
 # 当日动作：优先取监控日志（与 每日止损监控.py 落盘口径一致），否则用状态推导
 today_actions = []
@@ -449,11 +465,9 @@ for c in sorted(names, key=lambda x: (-mv.get(x, 0), -rp.get(x, 0), x)):
             adj_sell += -adj
     if ok(cur):
         model_val += cur
-    adj_cls = 'pos' if ok(adj) and adj > 0 else ('neg' if ok(adj) and adj < 0 else '')
     weight_rows.append(
         f'<tr><td>{c}</td><td>{badge}</td><td class="num">{fp(mv.get(c, 0))}</td>'
-        f'<td class="num">{money(cur)}</td>'
-        f'<td class="num {adj_cls}">{money(adj, sign=True)}</td></tr>')
+        f'<td class="num">{money(cur)}</td></tr>')
 
 # 现金与其他持仓：未纳入模型池，权重记 0；计入市值合计
 extra_val = 0.0
@@ -461,22 +475,19 @@ if cash > 0:
     extra_val += cash
     weight_rows.append(
         f'<tr><td>现金</td><td><span class="badge">现金</span></td>'
-        f'<td class="num">{fp(0)}</td><td class="num">{money(cash)}</td>'
-        f'<td class="num">{money(0)}</td></tr>')
+        f'<td class="num">{fp(0)}</td><td class="num">{money(cash)}</td></tr>')
 for h in other_hold:
     v = float(h.get('市值', 0) or 0)
     extra_val += v
     nm = f'{h.get("代码", "")} {h.get("名称", "")}'.strip()
     weight_rows.append(
         f'<tr><td>{nm}</td><td><span class="badge">其他</span></td>'
-        f'<td class="num">{fp(0)}</td><td class="num">{money(v)}</td>'
-        f'<td class="num">{money(0)}</td></tr>')
+        f'<td class="num">{fp(0)}</td><td class="num">{money(v)}</td></tr>')
 
 weight_rows.append(
     f'<tr class="sum"><td>合计（模型 {len(names)} 只 + 现金 + 其他）</td><td>{DASH}</td>'
     f'<td class="num">{fp(sum(mv.values()))}</td>'
-    f'<td class="num">{money(model_val + extra_val)}</td>'
-    f'<td class="num {"pos" if adj_buy - adj_sell >= 0 else "neg"}">{money(adj_buy - adj_sell, sign=True)}</td></tr>')
+    f'<td class="num">{money(model_val + extra_val)}</td></tr>')
 
 other_text = '、'.join(
     f'{h.get("代码", "")} {h.get("名称", "")} {float(h.get("市值", 0) or 0):,.2f} 元'.strip()
