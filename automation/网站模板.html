@@ -97,7 +97,7 @@
       <table>
         <thead><tr>
           <th>基金</th><th class="num">MV 权重</th>
-          <th class="num">持仓市值</th><th class="num">份额</th><th class="num">自高点回撤</th><th>状态</th>
+          <th class="num">持仓市值</th><th class="num">份额</th><th class="num">最高点</th><th>高点日期</th><th class="num">当月累计收益率</th><th class="num">自高点回撤</th><th>状态</th>
         </tr></thead>
         <tbody id="holdBody"></tbody>
       </table>
@@ -277,6 +277,9 @@
       + '<td class="num">' + h.w_mv + '</td>'
       + '<td class="num">' + h.value + '</td>'
       + '<td class="num">' + h.shares + '</td>'
+      + '<td class="num">' + h.peak + '</td>'
+      + '<td>' + h.peak_date + '</td>'
+      + '<td class="num">' + h.mret + '</td>'
       + '<td class="num" style="color:' + (h.dd_num <= -15 ? '#c0392b' : h.dd_num <= -10 ? '#e67e22' : '#4a5568') + '">' + h.dd + '</td>'
       + '<td>' + st + '</td>'
       + '</tr>';
@@ -285,6 +288,9 @@
       + '<td>合计（' + S.count + ' 项）</td>'
       + '<td class="num">' + S.w_mv + '</td>'
       + '<td class="num">' + S.value + '</td>'
+      + '<td class="num">—</td>'
+      + '<td class="num">—</td>'
+      + '<td>—</td>'
       + '<td class="num">—</td>'
       + '<td class="num">—</td>'
       + '<td>—</td>'
