@@ -629,10 +629,25 @@ for c, st in funds_state.items():
     nv = nav_at(navs, c, as_of)
     val = sh * nv if pd.notna(nv) else np.nan
     peak = float(st.get('peak') or 0)
-    p_now = float(prices[c].dropna().iloc[-1]) if c in prices.columns else np.nan
+    s = prices[c].dropna() if c in prices.columns else pd.Series(dtype=float)
+    p_now = float(s.iloc[-1]) if len(s) else np.nan
+    try:
+        since = pd.Timestamp(st['since']) if st.get('since') else s.index[0]
+    except (TypeError, ValueError, IndexError):
+        since = s.index[0] if len(s) else as_of
+    hist = s[s.index >= since]
+    if len(hist):
+        peak = max(peak, float(hist.max()))
+    peak_date = hist.idxmax().strftime('%Y-%m-%d') if len(hist) else '—'
     dd = (p_now / peak - 1) if (peak > 0 and pd.notna(p_now)) else np.nan
+    month_start = pd.Timestamp(as_of.year, as_of.month, 1)
+    prev_month = s[s.index < month_start]
+    month_ret = (p_now / float(prev_month.iloc[-1]) - 1
+                 if len(prev_month) and pd.notna(p_now) else np.nan)
     sum_w_mv += mv_nz.get(c, 0)
     rows.append({'name': c, 'w_raw': mv_nz.get(c, 0), 'shares': sh, 'value_num': val,
+                 'peak': f'{peak:.4f}' if peak > 0 else '—', 'peak_date': peak_date,
+                 'mret': f'{month_ret * 100:+.2f}%' if pd.notna(month_ret) else '—',
                  'dd': f'{dd * 100:.2f}%' if pd.notna(dd) else '—', 'dd_num': dd,
                  'on': float(st.get('pos', 1.0 if st.get('on', True) else 0.0)) > 0,
                  'pos': float(st.get('pos', 1.0 if st.get('on', True) else 0.0)),
@@ -641,11 +656,13 @@ for c, st in funds_state.items():
 cash = float(cfg.get('现金', 0) or 0)
 if cash > 0:
     rows.append({'name': '现金', 'w_raw': 0.0, 'shares': np.nan, 'value_num': cash,
+                 'peak': '—', 'peak_date': '—', 'mret': '—',
                  'dd': '—', 'dd_num': np.nan, 'on': True, 'kind': 'cash'})
 for o in cfg.get('其他持仓', []):
     v = float(o.get('市值', 0) or 0)
     rows.append({'name': f"{o.get('代码', '')} {o.get('名称', '')}".strip(), 'w_raw': 0.0,
                  'shares': float(o.get('份额', 0) or 0), 'value_num': v,
+                 'peak': '—', 'peak_date': '—', 'mret': '—',
                  'dd': '—', 'dd_num': np.nan, 'on': True, 'kind': 'other'})
 
 rows.sort(key=lambda r: -(r['value_num'] if pd.notna(r['value_num']) else 0))
@@ -660,6 +677,9 @@ for r in rows:
         'w_mv': f'{w * 100:.2f}%',
         'value': f"{r['value_num']:,.2f}" if pd.notna(r['value_num']) else '—',
         'shares': f"{r['shares']:,.2f}" if pd.notna(r['shares']) else '—',
+        'peak': r['peak'],
+        'peak_date': r['peak_date'],
+        'mret': r['mret'],
         'dd': r['dd'],
         'dd_num': round(float(r['dd_num']) * 100, 2) if pd.notna(r['dd_num']) else 0,
         'on': r['on'],
