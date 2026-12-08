@@ -268,7 +268,7 @@
     } else if (pos >= 1) {
       st = '<span class="tag ok">持有</span>';
     } else if (pos > 0) {
-      st = '<span class="tag na">半仓</span>';
+      st = '<span class="tag na">' + Math.round(pos * 100) + '%仓</span>';
     } else {
       st = '<span class="tag off">已清仓</span>';
     }
