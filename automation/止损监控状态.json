@@ -5,7 +5,7 @@
       "on": true,
       "last_off": null,
       "since": "2026-11-18",
-      "shares": 21690.428796310483,
+      "shares": 21817.2517911331,
       "rebalanced": "2026-11-30",
       "pos": 1.0
     },
@@ -14,7 +14,7 @@
       "on": true,
       "last_off": null,
       "since": "2026-11-18",
-      "shares": 24969.20350777891,
+      "shares": 25115.203360575375,
       "rebalanced": "2026-11-30",
       "pos": 1.0
     },
@@ -23,7 +23,7 @@
       "on": true,
       "last_off": null,
       "since": "2026-11-18",
-      "shares": 21902.85993139257,
+      "shares": 22035.6298,
       "rebalanced": "2026-11-30",
       "pos": 1.0
     },
@@ -32,7 +32,7 @@
       "on": true,
       "last_off": null,
       "since": "2026-11-01",
-      "shares": 19708.91796101318,
+      "shares": 19824.1587,
       "rebalanced": "2026-11-30",
       "pos": 1.0
     },
@@ -41,19 +41,19 @@
       "on": true,
       "last_off": null,
       "since": "2026-11-18",
-      "shares": 3123.934414681253,
+      "shares": 3140.0085,
       "rebalanced": "2026-11-30",
       "pos": 1.0
     },
     "国泰中证全指通信设备ETF联接C": {
-      "peak": 2.6402,
+      "peak": 2.6641,
       "on": true,
       "last_off": "2026-12-07",
       "since": "2026-11-18",
-      "shares": 1597.6800331024313,
+      "shares": 1607.03228,
       "rebalanced": "2026-11-30",
       "pos": 0.7
     }
   },
-  "plan_date": "2026-12-04"
+  "plan_date": "2026-11-30"
 }
