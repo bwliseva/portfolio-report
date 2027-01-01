@@ -59,8 +59,10 @@
       "pos": 1.0,
       "on": true,
       "last_off": null,
-      "rebalanced": "2026-12-31"
+      "rebalanced": "2026-12-31",
+      "peak": 1.4101,
+      "since": "2026-12-31"
     }
   },
-  "plan_date": "2026-12-30"
+  "plan_date": "2026-12-31"
 }
